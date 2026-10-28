@@ -2,7 +2,7 @@ from typing import Protocol
 
 from fastapi import APIRouter, HTTPException, Path
 
-from project.gateway.usecases.premieres import premieres_code
+from project.gateway.premieres import premieres_code
 
 
 # что роуту нужно от хранилища: читать подборку по коду
