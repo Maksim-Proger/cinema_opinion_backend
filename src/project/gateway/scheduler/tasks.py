@@ -3,7 +3,7 @@ import logging
 from datetime import datetime, time, timedelta
 from typing import Callable
 
-from project.gateway.usecases.premieres import MOSCOW_TZ
+from project.gateway.premieres import MOSCOW_TZ
 
 logger = logging.getLogger(__name__)
 

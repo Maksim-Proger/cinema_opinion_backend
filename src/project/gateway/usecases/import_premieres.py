@@ -2,7 +2,7 @@ import logging
 from datetime import datetime, timedelta
 from typing import Protocol
 
-from project.gateway.usecases.premieres import MOSCOW_TZ, premieres_code
+from project.gateway.premieres import MOSCOW_TZ, premieres_code
 from project.utils.models import MovieItem
 
 logger = logging.getLogger(__name__)
@@ -11,7 +11,7 @@ FIRST_YEAR = 1995  # с какого года загружать премьер�
 QUOTA_RESERVE = 30  # сколько запросов из дневной квоты не трогать
 RETRY_DAYS = (1, 3, 15)  # в какие числа загружать текущий месяц
 
-# что use case нужно от источника данных
+# методы, которые должны быть у источника премьер (сейчас это KinopoiskClient)
 class PremieresSource(Protocol):
 
     # сколько запросов к источнику осталось на сегодня
@@ -20,7 +20,7 @@ class PremieresSource(Protocol):
     # премьеры за месяц; None — источник не ответил или квота кончилась
     def fetch_premieres(self, year: int, month: int) -> list[MovieItem] | None: ...
 
-# что use case нужно от хранилища
+# методы, которые должны быть у хранилища подборок (сейчас это CollectionRepository)
 class CollectionStore(Protocol):
     # ставит пометку «загрузка идёт»; None, если она уже стоит
     def try_acquire_import_lock(self): ...

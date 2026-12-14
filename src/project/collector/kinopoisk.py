@@ -46,9 +46,26 @@ def map_premiere(raw: dict, position: int) -> MovieItem:
         raw=raw,
     )
 
+def map_top_250(raw: dict, position: int) -> MovieItem:
+    return MovieItem(
+        position=position,
+        kp_id=raw.get("kinopoiskId"),
+        title_ru=raw.get("nameRu"),
+        title_en=raw.get("nameEn") or raw.get("nameOriginal"),
+        year=to_int(raw.get("year")),
+        type=raw.get("type"),
+        rating_kp=raw.get("ratingKinopoisk"),
+        rating_imdb=raw.get("ratingImdb"),
+        genres=[g["genre"] for g in raw.get("genres") or [] if g.get("genre")],
+        countries=[c["country"] for c in raw.get("countries") or [] if c.get("country")],
+        poster_url=raw.get("posterUrl"),
+        poster_preview=raw.get("posterUrlPreview"),
+        raw=raw,
+    )
+
 # все запросы к API Кинопоиска идут через этот класс
 class KinopoiskClient:
-    # создаёт HTTP-клиент с адресом, ключом и таймаутом
+    # создаёт HTTP-клиент с адресом, ключом и тайм-аутом
     def __init__(self):
         self._client = httpx.Client(
             base_url=KINOPOISK_BASE_URL,
@@ -96,3 +113,13 @@ class KinopoiskClient:
             return [map_premiere(raw, index + 1) for index, raw in enumerate(items)]
 
         return None
+
+    def fetch_top_250(self, page: int) -> list[MovieItem] | None:
+        response = self._client.get(
+            "/v2.2/films/collections",
+            params={"type": "TOP_250_MOVIES", "page": page},
+        )
+        response.raise_for_status()
+        items = response.json().get("items") or []
+        return [map_top_250(raw, index + 1) for index, raw in enumerate(items)]
+
